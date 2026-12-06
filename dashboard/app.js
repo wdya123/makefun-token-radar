@@ -150,18 +150,34 @@
     if (c.indexOf('risk') >= 0) return 'a deposit into a risk vault, or a vote on its curation';
     return 'a deposit, a swap, a borrow or a vote';
   }
+  function riskFor(row) {
+    var c = (row.category || '').toLowerCase();
+    if (c.indexOf('lend') >= 0 || c.indexOf('cdp') >= 0 || c.indexOf('collateral') >= 0) return 'watch the borrow rate and your liquidation level';
+    if (c.indexOf('dex') >= 0 || c.indexOf('leveraged farm') >= 0 || c.indexOf('liquidity manager') >= 0) return 'watch impermanent loss and the pool’s fee tier';
+    if (c.indexOf('yield') >= 0 || c.indexOf('curator') >= 0 || c.indexOf('allocator') >= 0) return 'watch the vault’s allocation votes and its fee';
+    if (c.indexOf('perpetual') >= 0 || c.indexOf('derivative') >= 0 || c.indexOf('basis trad') >= 0) return 'watch funding payments and your margin level';
+    if (c.indexOf('bridge') >= 0) return 'watch the bridge’s finality time and its fee on the destination chain';
+    if (c.indexOf('staking') >= 0 || c.indexOf('restak') >= 0 || c.indexOf('staking pool') >= 0) return 'watch the unstaking delay before you need the funds back';
+    if (c.indexOf('prediction') >= 0) return 'watch the market’s resolution rule before you place a position';
+    if (c.indexOf('stable') >= 0) return 'watch the peg and the redemption fee';
+    if (c.indexOf('rwa') >= 0) return 'watch the asset’s redemption window and its yield rate';
+    if (c.indexOf('insurance') >= 0) return 'watch the cover’s expiry date and its claim window';
+    if (c.indexOf('risk') >= 0) return 'watch the vault’s curator votes and its loss cap';
+    return 'watch the protocol’s own announcements for changes to its rewards';
+  }
   function recomputeFarm(row) {
     var chain = row.chains.length > 0 ? row.chains[0] : 'its main chain';
     var capital = capitalFor(row.tvl_usd);
     var hold = holdDaysFor(row.age_days);
     var weekly = weeklyActionFor(row);
+    var risk = riskFor(row);
     var steps = [
       { text: 'Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.', cost: 'under $3 of gas for the first transaction', time: '5 minutes' },
       { text: actionFor(row, capital, chain), cost: '$' + capital + ' of capital and about $' + (capital >= 150 ? 8 : 4) + ' of gas', time: '15 minutes to set up' },
       { text: 'Make one qualifying action each week, such as ' + weekly + '.', cost: 'about $2 of gas a week', time: '10 minutes a week' },
       { text: 'Hold the position for at least ' + hold + ' days so the activity is counted in more than one snapshot.', cost: 'the $' + capital + ' stays in the position', time: hold + ' days' },
       { text: 'Before you withdraw, open ' + row.name + '\'s own points or rewards page from the link it publishes and claim only there, never from a message or an ad.', cost: 'no fee to check, and never pay to claim', time: '10 minutes' },
-      { text: 'Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it.', cost: 'nothing but the log', time: '5 minutes' },
+      { text: 'Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it, and ' + risk + ' while the position is open.', cost: 'nothing but the log', time: '5 minutes' },
     ];
     return steps.map(function (s) {
       var t = s.text + ' Cost: ' + s.cost + '. Time: ' + s.time + '.';

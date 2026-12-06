@@ -525,12 +525,31 @@ function weeklyActionFor(p: SnapshotProtocol): string {
  * derived from the protocol's own record (category, chains, TVL, age), never from a
  * hand-written list of names.
  */
+// What to watch while a position is open, by category: the one risk the plan
+// names explicitly, so two categories never get the same sixth step.
+export function riskFor(p: SnapshotProtocol): string {
+  const c = (p.category ?? '').toLowerCase();
+  if (c.includes('lend') || c.includes('cdp') || c.includes('collateral')) return 'watch the borrow rate and your liquidation level';
+  if (c.includes('dex') || c.includes('leveraged farm') || c.includes('liquidity manager')) return 'watch impermanent loss and the pool’s fee tier';
+  if (c.includes('yield') || c.includes('yield aggregator') || c.includes('curator') || c.includes('allocator')) return 'watch the vault’s allocation votes and its fee';
+  if (c.includes('perpetual') || c.includes('derivative') || c.includes('basis trad')) return 'watch funding payments and your margin level';
+  if (c.includes('bridge')) return 'watch the bridge’s finality time and its fee on the destination chain';
+  if (c.includes('staking') || c.includes('restak') || c.includes('staking pool')) return 'watch the unstaking delay before you need the funds back';
+  if (c.includes('prediction')) return 'watch the market’s resolution rule before you place a position';
+  if (c.includes('stable')) return 'watch the peg and the redemption fee';
+  if (c.includes('rwa')) return 'watch the asset’s redemption window and its yield rate';
+  if (c.includes('insurance')) return 'watch the cover’s expiry date and its claim window';
+  if (c.includes('risk')) return 'watch the vault’s curator votes and its loss cap';
+  return 'watch the protocol’s own announcements for changes to its rewards';
+}
+
 export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
   const chain = chainOf(p);
   const capital = capitalFor(p);
   const hold = holdDaysFor(age);
   const action = actionFor(p, capital, chain);
   const weekly = weeklyActionFor(p);
+  const risk = riskFor(p);
   return [
     {
       text: `Use a fresh wallet that holds only the funds you plan to farm, and keep its seed phrase offline.`,
@@ -558,7 +577,7 @@ export function farmSteps(p: SnapshotProtocol, age: number | null): FarmStep[] {
       time: '10 minutes',
     },
     {
-      text: `Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it.`,
+      text: `Write the wallet, the dates and every transaction in a farm log so you can repeat the position or unwind it, and ${risk} while the position is open.`,
       cost: 'nothing but the log',
       time: '5 minutes',
     },
